@@ -1,0 +1,66 @@
+name: Deploy Wedding Card to InfinityFree
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Prepare deployment
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          rm -rf deploy
+          mkdir -p deploy
+
+          cp -R app config deploy/
+          cp -R public/. deploy/
+
+          php <<'PHP'
+          <?php
+          $config = [
+              'host' => 'sql211.infinityfree.com',
+              'database' => 'if0_43815869_wedding',
+              'username' => 'if0_43815869',
+              'password' => getenv('DB_PASSWORD'),
+              'charset' => 'utf8mb4',
+          ];
+
+          file_put_contents(
+              'deploy/config/database.php',
+              "<?php\nreturn " . var_export($config, true) . ";\n"
+          );
+          PHP
+
+          sed -i "s#__DIR__ . '/../app/'#__DIR__ . '/app/'#" deploy/index.php
+
+          cat > deploy/.htaccess <<'HTACCESS'
+          Options -Indexes
+          RewriteEngine On
+
+          RewriteRule ^(app|config)(/|$) - [F,L,NC]
+
+          RewriteCond %{REQUEST_FILENAME} !-f
+          RewriteCond %{REQUEST_FILENAME} !-d
+          RewriteRule ^ index.php [QSA,L]
+          HTACCESS
+
+      - name: Upload to InfinityFree
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ftp.infinityfree.com
+          username: if0_43815869
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          protocol: ftp
+          local-dir: ./deploy/
+          server-dir: /htdocs/
+          dangerous-clean-slate: false
