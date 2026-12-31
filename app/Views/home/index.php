@@ -23,7 +23,7 @@ $siteUrl = $scheme . '://' . $host;
 $basePath = rtrim(BASE_URL, '/');
 $canonicalUrl = $siteUrl . ($basePath === '' ? '/' : $basePath . '/');
 $socialImagePath = $basePath . '/assets/images/cover/social-preview.jpg';
-$socialImageUrl = $siteUrl . $socialImagePath . '?v=2';
+$socialImageUrl = $siteUrl . $socialImagePath . '?v=3';
 ?>
 <!doctype html>
 <html lang="vi">
