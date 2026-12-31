@@ -13,6 +13,17 @@ $csrf = $_SESSION['csrf'] ?? '';
 $success = $_SESSION['wish_success'] ?? '';
 $error = $_SESSION['wish_error'] ?? '';
 unset($_SESSION['wish_success'], $_SESSION['wish_error']);
+
+$forwardedProto = $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '';
+$scheme = str_contains($forwardedProto, 'https') || ($_SERVER['HTTPS'] ?? '') === 'on'
+    ? 'https'
+    : ($_SERVER['REQUEST_SCHEME'] ?? 'http');
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$siteUrl = $scheme . '://' . $host;
+$basePath = rtrim(BASE_URL, '/');
+$canonicalUrl = $siteUrl . ($basePath === '' ? '/' : $basePath . '/');
+$socialImagePath = $basePath . '/assets/images/cover/social-preview.jpg';
+$socialImageUrl = $siteUrl . $socialImagePath . '?v=2';
 ?>
 <!doctype html>
 <html lang="vi">
@@ -21,10 +32,21 @@ unset($_SESSION['wish_success'], $_SESSION['wish_error']);
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ngọc Bích & Trường Thanh | Thiệp mời hôn lễ</title>
   <meta name="description" content="Trân trọng kính mời quý khách đến chung vui trong ngày thành hôn của Maria Nguyễn Thị Ngọc Bích và Giuse Nguyễn Trường Thanh.">
+  <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl) ?>">
   <meta property="og:title" content="Ngọc Bích & Trường Thanh | Thiệp mời hôn lễ">
   <meta property="og:description" content="Một lời mời trân trọng, một ngày vui đáng nhớ.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="/assets/images/cover/cover.jpg">
+  <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl) ?>">
+  <meta property="og:site_name" content="Thiệp cưới Ngọc Bích & Trường Thanh">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:image" content="<?= htmlspecialchars($socialImageUrl) ?>">
+  <meta property="og:image:secure_url" content="<?= htmlspecialchars($socialImageUrl) ?>">
+  <meta property="og:image:alt" content="Ngọc Bích và Trường Thanh - Thiệp mời hôn lễ">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ngọc Bích & Trường Thanh | Thiệp mời hôn lễ">
+  <meta name="twitter:description" content="Một lời mời trân trọng, một ngày vui đáng nhớ.">
+  <meta name="twitter:image" content="<?= htmlspecialchars($socialImageUrl) ?>">
+  <meta name="twitter:image:alt" content="Ngọc Bích và Trường Thanh - Thiệp mời hôn lễ">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
