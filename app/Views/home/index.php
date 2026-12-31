@@ -1,5 +1,9 @@
 <?php
-$photos = glob(__DIR__ . '/../../../public/assets/images/gallery/*.{jpg,jpeg,png,webp}', GLOB_BRACE) ?: [];
+$galleryDir = __DIR__ . '/../../../public/assets/images/gallery';
+if (!is_dir($galleryDir)) {
+    $galleryDir = __DIR__ . '/../../../assets/images/gallery';
+}
+$photos = glob($galleryDir . '/*.{jpg,jpeg,png,webp}', GLOB_BRACE) ?: [];
 $photoUrls = array_map(fn($p) => BASE_URL . '/assets/images/gallery/' . basename($p), $photos);
 $heroPhotos = array_slice(array_values(array_filter($photoUrls, fn($url) => !str_contains(strtolower($url), 'copygiu'))), 0, 3);
 $coverPath = BASE_URL . '/assets/images/cover/cover.jpg';
