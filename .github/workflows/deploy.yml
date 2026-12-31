@@ -19,9 +19,9 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
           rm -rf deploy
-          mkdir -p deploy
+          mkdir -p deploy/config
 
-          cp -R app config deploy/
+          cp -R app deploy/
           cp -R public/. deploy/
 
           php <<'PHP'
